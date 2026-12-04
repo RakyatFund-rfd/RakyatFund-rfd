@@ -1,0 +1,22 @@
+body {
+  background-color: #F0F7FF;
+  color: #0F172A;
+}
+
+.hero-blue {
+  background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 55%, #0284C7 100%);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E0F2FE;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #93C5FD;
+  border-radius: 9999px;
+}

@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RakyatFund — Patungan Modal Usaha UMKM Syariah</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Konfigurasi Tailwind -->
+  <script src="js/tailwind-config.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- NOTIFIKASI TOAST GLOBAL -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- HALAMAN AUTENTIKASI (LOGIN & SIGN UP DENGAN PILIHAN ROLE)             -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 hero-blue">
+    <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-blue-100">
+      
+      <!-- KIRI: BRANDING & PENJELASAN 3 PERAN -->
+      <div class="lg:col-span-5 bg-[#0F172A] text-white p-7 sm:p-8 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1D4ED8] to-[#0284C7] flex items-center justify-center text-white shadow-lg">
+              <i class="fa-solid fa-hand-holding-heart text-xl"></i>
+            </div>
+            <div>
+              <span class="font-display font-extrabold text-2xl tracking-tight text-white">Rakyat<span class="text-sky-400">Fund</span></span>
+              <span class="ml-1.5 text-[11px] font-bold bg-blue-900/80 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-md">Syariah</span>
+            </div>
+          </div>
+
+          <h1 class="font-display text-xl sm:text-2xl font-bold leading-snug text-white pt-2">
+            Portal Patungan Modal Usaha UMKM Syariah
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Pengguna baru dapat mendaftar (<strong>Sign Up</strong>) dan memilih perannya sendiri, atau masuk langsung (<strong>Log In</strong>) menggunakan akun yang sudah terdaftar.
+          </p>
+        </div>
+
+        <!-- Ringkasan 3 Hak Akses -->
+        <div class="space-y-2.5 text-xs bg-slate-800/80 p-4 rounded-2xl border border-slate-700">
+          <p class="font-bold text-sky-300 uppercase tracking-wider text-[11px]">3 Tipe Peran Pengguna:</p>
+          <div class="flex items-start gap-2.5 text-slate-200">
+            <i class="fa-solid fa-hand-holding-dollar text-emerald-400 mt-0.5"></i>
+            <span><strong>Pemberi Modal (Pendana):</strong> Memilih UMKM, patungan dana ke VA Escrow, & memantau laporan laba rugi.</span>
+          </div>
+          <div class="flex items-start gap-2.5 text-slate-200">
+            <i class="fa-solid fa-store text-amber-400 mt-0.5"></i>
+            <span><strong>Peminta Modal (UMKM):</strong> Mengajukan proposal modal, mendaftarkan rekening & dokumen verifikasi (KTP/Buku Tabungan), serta memantau status dana.</span>
+          </div>
+          <div class="flex items-start gap-2.5 text-slate-200">
+            <i class="fa-solid fa-user-shield text-sky-400 mt-0.5"></i>
+            <span><strong>Administrator (1 Akun Internal):</strong> Verifikator tunggal sistem yang memeriksa berkas e-KYC &amp; permintaan UMKM (tidak tersedia untuk pendaftaran umum).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAN: TAB SWITCHER (MASUK / DAFTAR AKUN BARU) -->
+      <div class="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-center space-y-5">
+        
+        <!-- Tab Masuk vs Daftar Baru -->
+        <div class="grid grid-cols-2 p-1 bg-blue-50 rounded-2xl border border-blue-200">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition">
+            <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Masuk (Log In)
+          </button>
+          <button type="button" id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-[#1D4ED8] transition">
+            <i class="fa-solid fa-user-plus mr-1.5"></i>Daftar Akun (Sign Up)
+          </button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PANEL A: FORM LOGIN                                             -->
+        <!-- =============================================================== -->
+        <div id="auth-panel-login" class="space-y-5">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#0F172A]">Masuk ke Akun Anda</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Gunakan email & kata sandi yang sudah didaftarkan, atau pilih akun demo di bawah.</p>
+          </div>
+
+          <form onsubmit="handleLoginSubmit(event)" class="space-y-4 text-sm">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Email Terdaftar *</label>
+              <input type="email" id="login-email" required placeholder="nama@email.com" value="admin@rakyatfund.id" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kata Sandi *</label>
+              <input type="password" id="login-password" required placeholder="Masukkan kata sandi" value="123" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+            </div>
+
+            <p id="login-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-xl"></p>
+
+            <button type="submit" class="w-full py-3 px-6 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Masuk ke Dashboard</span>
+            </button>
+          </form>
+
+          <!-- Tombol Login Cepat 1-Klik untuk Demo / Penguji -->
+          <div class="pt-4 border-t border-slate-100 space-y-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Login Cepat 1-Klik (Akun Bawaan Simulasi):</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="quickLogin('admin')" class="p-2.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-left transition">
+                <div class="flex items-center gap-1.5 font-bold text-xs text-[#1D4ED8]">
+                  <i class="fa-solid fa-user-shield"></i>
+                  <span>Administrator</span>
+                </div>
+                <span class="block text-[10px] text-slate-500 mt-0.5">admin@rakyatfund.id</span>
+              </button>
+
+              <button type="button" onclick="quickLogin('funder')" class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition">
+                <div class="flex items-center gap-1.5 font-bold text-xs text-emerald-700">
+                  <i class="fa-solid fa-hand-holding-dollar"></i>
+                  <span>Pemberi Modal</span>
+                </div>
+                <span class="block text-[10px] text-slate-500 mt-0.5">pendana@rakyatfund.id</span>
+              </button>
+
+              <button type="button" onclick="quickLogin('borrower')" class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-left transition">
+                <div class="flex items-center gap-1.5 font-bold text-xs text-amber-800">
+                  <i class="fa-solid fa-store"></i>
+                  <span>Peminta Modal</span>
+                </div>
+                <span class="block text-[10px] text-slate-500 mt-0.5">umkm@rakyatfund.id</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PANEL B: FORM SIGN UP (DAFTAR AKUN & PILIH ROLE SENDIRI)        -->
+        <!-- =============================================================== -->
+        <div id="auth-panel-signup" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#0F172A]">Buat Akun Baru (Sign Up)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih peran sesuai kebutuhan Anda untuk langsung masuk ke dashboard.</p>
+          </div>
+
+          <form onsubmit="handleSignupSubmit(event)" class="space-y-3.5 text-sm">
+            <!-- Pilihan Kartu Role Interaktif (Hanya 2 Role Publik) -->
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">1. Pilih Peran (Role) Anda *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="signup-role" value="funder" checked onchange="toggleSignupBorrowerDocs()" class="peer sr-only">
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-[#1D4ED8] peer-checked:bg-blue-50/80 transition">
+                    <div class="flex items-center gap-1.5 font-bold text-xs text-[#0F172A]">
+                      <i class="fa-solid fa-hand-holding-dollar text-emerald-600"></i>
+                      <span>Pemberi Modal</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">Mendanai UMKM &amp; bagi hasil</p>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer">
+                  <input type="radio" name="signup-role" value="borrower" onchange="toggleSignupBorrowerDocs()" class="peer sr-only">
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-[#1D4ED8] peer-checked:bg-blue-50/80 transition">
+                    <div class="flex items-center gap-1.5 font-bold text-xs text-[#0F172A]">
+                      <i class="fa-solid fa-store text-amber-600"></i>
+                      <span>Peminta Modal</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">Pelaku UMKM ajukan modal</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">2. Nama Lengkap (Sesuai KTP) *</label>
+                <input type="text" id="signup-name" required placeholder="Contoh: Muhammad Rizki" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">3. Alamat Email *</label>
+                <input type="email" id="signup-email" required placeholder="rizki@email.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">4. Buat Kata Sandi *</label>
+                <input type="password" id="signup-password" required minlength="3" placeholder="Minimal 3 karakter" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">5. Konfirmasi Kata Sandi *</label>
+                <input type="password" id="signup-confirm" required minlength="3" placeholder="Ulangi kata sandi" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+            </div>
+
+            <!-- PANEL KHUSUS SIGN UP PEMINTA MODAL (UNGGAH FOTO KTP & BUKU TABUNGAN) -->
+            <div id="signup-borrower-docs" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-id-card text-amber-600"></i>
+                  <span>Dokumen Verifikasi Awal Peminta Modal (e-KYC)</span>
+                </span>
+                <span class="text-[10px] font-bold bg-white text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">Wajib UMKM</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <!-- Unggah Foto KTP -->
+                <div class="bg-white p-2.5 rounded-xl border border-amber-200 space-y-1.5">
+                  <label class="block font-bold text-slate-700">Foto e-KTP Pemilik *</label>
+                  <input type="file" id="signup-ktp-file" accept="image/*" onchange="handleFilePreview(this, 'signup-ktp-preview', 'ktp')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-[#1D4ED8] hover:file:bg-blue-100 cursor-pointer">
+                  <div id="signup-ktp-preview" class="hidden pt-1"></div>
+                </div>
+
+                <!-- Unggah Foto Buku Tabungan -->
+                <div class="bg-white p-2.5 rounded-xl border border-amber-200 space-y-1.5">
+                  <label class="block font-bold text-slate-700">Foto Sampul Buku Tabungan *</label>
+                  <input type="file" id="signup-bank-file" accept="image/*" onchange="handleFilePreview(this, 'signup-bank-preview', 'bank')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-[#1D4ED8] hover:file:bg-blue-100 cursor-pointer">
+                  <div id="signup-bank-preview" class="hidden pt-1"></div>
+                </div>
+              </div>
+              <p class="text-[10px] text-amber-800">
+                <i class="fa-solid fa-circle-info mr-1"></i>Dokumen ini akan otomatis diteruskan ke Dashboard Administrator saat Anda mengajukan modal usaha.
+              </p>
+            </div>
+
+            <p id="signup-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-xl"></p>
+
+            <button type="submit" class="w-full py-3 px-6 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-md shadow-sky-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Daftar & Masuk Sekarang</span>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- WRAPPER APLIKASI UTAMA (MUNCUL SETELAH LOGIN / SIGN UP BERHASIL)      -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- HEADER & NAVIGASI DINAMIS SESUAI ROLE LOGIN -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blue-100 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Logo & Tagline -->
+          <div class="flex items-center justify-between">
+            <a href="#" onclick="return false;" class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1D4ED8] to-[#0284C7] flex items-center justify-center text-white shadow-md shadow-blue-600/20">
+                <i class="fa-solid fa-hand-holding-heart text-lg"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-extrabold text-xl tracking-tight text-[#0F172A]">Rakyat<span class="text-[#1D4ED8]">Fund</span></span>
+                  <span class="text-[11px] font-bold bg-blue-50 text-[#1D4ED8] border border-blue-200 px-2 py-0.5 rounded-md">Syariah</span>
+                </div>
+                <p class="text-[11px] text-slate-500">Patungan Modal Usaha UMKM • Aman & Transparan</p>
+              </div>
+            </a>
+
+            <!-- Tombol Keluar di Mobile -->
+            <button onclick="logoutUser()" class="lg:hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>Keluar
+            </button>
+          </div>
+
+          <!-- MENU NAVIGASI SESUAI ROLE + INFO USER AKTIF -->
+          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+            <nav id="role-nav-bar" class="flex flex-wrap items-center gap-1.5">
+              <!-- Diisi dinamis oleh JS berdasarkan role (admin / funder / borrower) -->
+            </nav>
+
+            <!-- Badge Profil User & Role Aktif -->
+            <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+              <div class="text-right">
+                <span id="nav-user-name" class="block text-xs font-bold text-[#0F172A]">Administrator</span>
+                <span id="nav-user-role-badge" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-[#1D4ED8]">Role: Admin</span>
+              </div>
+
+              <button onclick="resetAllDemo()" title="Reset data simulasi ke awal" class="inline-flex items-center justify-center w-8 h-8 text-xs text-slate-400 hover:text-[#1D4ED8] rounded-xl border border-slate-200 hover:border-blue-200 transition">
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+
+              <button onclick="logoutUser()" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1">
+
+      <!-- =================================================================== -->
+      <!-- HALAMAN KHUSUS USER PEMBERI MODAL (FUNDER)                          -->
+      <!-- =================================================================== -->
+      <section id="page-beri-modal" class="hidden pb-14">
+
+        <!-- HERO BANNER BIRU RINGKAS -->
+        <div class="hero-blue text-white py-10 sm:py-12 px-4 sm:px-6 border-b-4 border-sky-400">
+          <div class="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 px-3 py-1 rounded-full text-[11px] font-semibold text-sky-100">
+                <i class="fa-solid fa-building-columns text-sky-300"></i>
+                <span>Akun Pemberi Modal • Penyaluran via Rekening Escrow Mitra Berizin OJK</span>
+              </div>
+              <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">
+                Bantu Usaha Kecil Berkembang, Bagi Hasilnya Jelas & Adil
+              </h1>
+              <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+                Modal usaha berasal dari patungan masyarakat yang ditampung di rekening escrow mitra berizin OJK, lalu disalurkan 100% langsung ke rekening pemilik UMKM terverifikasi.
+              </p>
+            </div>
+
+            <!-- BADGE STATUS PORTOFOLIO SAYA -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/25 rounded-2xl p-5 min-w-[260px] shadow-lg">
+              <div class="flex items-center gap-2.5 text-sky-200 text-xs font-bold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-wallet text-sky-300"></i>
+                <span>Portofolio Pemberi Modal</span>
+              </div>
+              <div id="my-total-support" class="font-display text-2xl font-extrabold text-white">Rp 0</div>
+              <p id="my-count-support" class="text-xs text-blue-100 mt-1">0 Usaha UMKM didukung • 0% biaya tersembunyi</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-12">
+
+          <!-- PENJELASAN 2 CARA KERJA SAMA (AKAD SYARIAH) -->
+          <div>
+            <div class="mb-4">
+              <h2 class="font-display text-lg sm:text-xl font-bold text-[#0F172A]">Pahami 2 Cara Kerja Sama (Akad Syariah)</h2>
+              <p class="text-slate-600 text-xs sm:text-sm">Pilih cara patungan yang paling sesuai dengan kenyamanan Anda—tanpa bunga tetap.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="bg-white rounded-2xl p-5 sm:p-6 border border-blue-200 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-lg bg-[#1D4ED8] text-white text-xs font-bold">100% Modal dari Pendana (Akad Mudharabah)</span>
+                  <i class="fa-solid fa-handshake text-[#1D4ED8] text-lg"></i>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Pendana menanggung modal penuh (100%), sementara UMKM menjalankan usaha. <strong>Untung dibagi sesuai kesepakatan</strong>; jika rugi usaha normal (bukan kelalaian UMKM), kerugian modal ditanggung pendana dan UMKM rugi tenaga.
+                </p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sky-200 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-lg bg-[#0284C7] text-white text-xs font-bold">Modal Patungan Bersama (Akad Musyarakah)</span>
+                  <i class="fa-solid fa-people-group text-[#0284C7] text-lg"></i>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Pendana dan UMKM sama-sama menyetor modal usaha. <strong>Untung dibagi sesuai kesepakatan</strong>; jika terjadi rugi usaha normal, kerugian dibagi adil sesuai porsi modal masing-masing.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- KATALOG PILIHAN USAHA UMKM + FILTER -->
+          <div>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] bg-blue-100 px-3 py-1 rounded-full">Pencocokan Usaha (Sharia Project Matching)</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-[#0F172A] mt-2">Pilih Usaha UMKM yang Ingin Dibantu</h2>
+                <p class="text-slate-600 text-xs sm:text-sm">Setiap usaha sudah lolos verifikasi e-KYC Administrator dan memiliki rekening tujuan pencairan valid.</p>
+              </div>
+
+              <div id="filter-bar" class="flex flex-wrap gap-1.5">
+                <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Semua Usaha</button>
+                <button onclick="setFilter('Mudharabah')" data-filter="Mudharabah" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">100% Modal Pendana</button>
+                <button onclick="setFilter('Musyarakah')" data-filter="Musyarakah" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Modal Patungan</button>
+                <button onclick="setFilter('Kuliner & Sembako')" data-filter="Kuliner & Sembako" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Kuliner & Sembako</button>
+                <button onclick="setFilter('Produksi & Kerajinan')" data-filter="Produksi & Kerajinan" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Produksi & Kerajinan</button>
+              </div>
+            </div>
+
+            <div id="umkm-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <!-- Diisi otomatis oleh JavaScript -->
+            </div>
+
+            <!-- DAFTAR USAHA YANG SAYA DUKUNG -->
+            <div id="supported-section" class="hidden mt-8 bg-white rounded-2xl border-2 border-[#1D4ED8]/20 p-6 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-display font-bold text-base sm:text-lg text-[#0F172A] flex items-center gap-2">
+                  <i class="fa-solid fa-circle-check text-[#1D4ED8]"></i>
+                  <span>Daftar Usaha UMKM yang Anda Danai</span>
+                </h3>
+                <span class="text-xs text-slate-500">Pantau status transfer ke rekening UMKM & bukti nota belanja</span>
+              </div>
+              <div id="supported-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Diisi otomatis oleh JavaScript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- KALKULATOR PERKIRAAN UNTUNG & RUGI -->
+          <div class="bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden">
+            <div class="bg-[#0F172A] text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider bg-[#0284C7] text-white px-2.5 py-1 rounded-md">Simulasi Transparan</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold mt-2">Kalkulator Perkiraan Untung & Rugi Usaha</h2>
+                <p class="text-slate-300 text-xs sm:text-sm mt-0.5">Uji bagaimana hasil dibagi baik saat usaha mencetak laba maupun saat mengalami rugi normal.</p>
+              </div>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-6 space-y-5">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Cara Kerja Sama</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" id="calc-btn-mudharabah" onclick="setCalcScheme('Mudharabah')" class="p-3 rounded-xl text-left text-xs font-bold border transition">
+                      <span class="block text-sm">100% Modal Pendana</span>
+                      <span class="font-normal opacity-80">(Mudharabah • Porsi Modal 100%)</span>
+                    </button>
+                    <button type="button" id="calc-btn-musyarakah" onclick="setCalcScheme('Musyarakah')" class="p-3 rounded-xl text-left text-xs font-bold border transition">
+                      <span class="block text-sm">Modal Patungan 80:20</span>
+                      <span class="font-normal opacity-80">(Musyarakah • 80% Pendana : 20% UMKM)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Pilih Simulasi Kondisi Usaha</label>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="calc-cond-profit" onclick="setCalcCondition('profit')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-2">
+                      <i class="fa-solid fa-arrow-trend-up"></i>
+                      <span>Jika Usaha Untung</span>
+                    </button>
+                    <button type="button" id="calc-cond-loss" onclick="setCalcCondition('loss')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-2">
+                      <i class="fa-solid fa-arrow-trend-down"></i>
+                      <span>Jika Usaha Rugi Normal</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span class="text-slate-700">3. Nominal Modal dari Kamu</span>
+                      <span id="calc-modal-label" class="text-[#1D4ED8]">Rp 5.000.000</span>
+                    </div>
+                    <input type="range" id="calc-modal-slider" min="500000" max="20000000" step="500000" value="5000000" oninput="calculateProfitLoss()" class="w-full accent-[#1D4ED8] cursor-pointer">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span id="calc-outcome-title" class="text-slate-700">4. Perkiraan Laba Bersih Usaha</span>
+                      <span id="calc-outcome-label" class="text-[#0284C7]">Rp 2.000.000</span>
+                    </div>
+                    <input type="range" id="calc-outcome-slider" min="200000" max="10000000" step="200000" value="2000000" oninput="calculateProfitLoss()" class="w-full accent-[#0284C7] cursor-pointer">
+                  </div>
+                </div>
+              </div>
+
+              <div id="calc-result-box" class="lg:col-span-6 bg-[#F0F7FF] border-2 border-blue-200 rounded-2xl p-6 space-y-4 transition-colors">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="calc-result-tag" class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] bg-white px-3 py-1 rounded-full border border-blue-200">
+                    Simulasi Pembagian Keuntungan
+                  </span>
+                  <span id="calc-ratio-badge" class="text-xs font-bold text-slate-600">Nisbah 60% Pendana : 40% UMKM</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
+                    <span id="calc-card1-label" class="text-xs font-semibold text-slate-500 block">Bagian Bersih untuk Kamu</span>
+                    <strong id="calc-card1-val" class="font-display text-2xl font-extrabold text-[#1D4ED8] block mt-1">Rp 1.188.000</strong>
+                    <span id="calc-card1-sub" class="text-[11px] text-slate-500 block mt-0.5">Setelah biaya layanan platform 1%</span>
+                  </div>
+                  <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
+                    <span id="calc-card2-label" class="text-xs font-semibold text-slate-500 block">Bagian Pemilik Usaha (UMKM)</span>
+                    <strong id="calc-card2-val" class="font-display text-2xl font-extrabold text-[#0284C7] block mt-1">Rp 800.000</strong>
+                    <span id="calc-card2-sub" class="text-[11px] text-slate-500 block mt-0.5">40% dari laba bersih usaha</span>
+                  </div>
+                </div>
+
+                <div id="calc-explanation" class="text-xs text-slate-700 bg-white/90 p-3.5 rounded-xl border border-blue-100 leading-relaxed"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- HALAMAN KHUSUS USER PEMINTA MODAL (BORROWER / UMKM)                  -->
+      <!-- =================================================================== -->
+      <section id="page-ajukan-modal" class="hidden py-10 px-4 sm:px-6 max-w-5xl mx-auto space-y-8">
+        <!-- Form Pengajuan Modal -->
+        <div class="bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden">
+          <div class="hero-blue text-white p-6 sm:p-8">
+            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Akun Peminta Modal (Pelaku UMKM)</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-2">Ajukan Tambahan Modal Usaha</h2>
+            <p class="text-blue-100 text-xs sm:text-sm mt-1">Lengkapi data usaha, kebutuhan modal, rekening bank tujuan, serta lampiran foto KTP & buku tabungan untuk verifikasi Administrator.</p>
+          </div>
+
+          <form onsubmit="handleSubmitProposal(event)" class="p-6 sm:p-8 space-y-6 text-sm">
+            <!-- BAGIAN 1: INFORMASI USAHA -->
+            <div class="space-y-4">
+              <h3 class="font-display font-bold text-base text-[#0F172A] border-b border-slate-100 pb-2 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#1D4ED8] text-white text-xs flex items-center justify-center">1</span>
+                <span>Informasi Usaha UMKM</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Nama Usaha *</label>
+                  <input type="text" id="f-business-name" required placeholder="Contoh: Keripik Tempe Bu Rina" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Nama Pemilik (Sesuai KTP) *</label>
+                  <input type="text" id="f-owner-name" required placeholder="Contoh: Rina Marlina" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Sektor Usaha *</label>
+                  <select id="f-category" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                    <option value="Kuliner & Sembako">Kuliner & Sembako</option>
+                    <option value="Produksi & Kerajinan">Produksi & Kerajinan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Lokasi Usaha *</label>
+                  <input type="text" id="f-location" required placeholder="Contoh: Kajen, Kab. Pekalongan" value="Kajen, Pekalongan" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+              </div>
+            </div>
+
+            <!-- BAGIAN 2: KEBUTUHAN MODAL -->
+            <div class="space-y-4">
+              <h3 class="font-display font-bold text-base text-[#0F172A] border-b border-slate-100 pb-2 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#1D4ED8] text-white text-xs flex items-center justify-center">2</span>
+                <span>Kebutuhan Modal & Cara Kerja Sama</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Jumlah Modal (Rp) *</label>
+                  <input type="number" id="f-amount" required min="1000000" step="500000" value="9000000" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 font-bold text-[#1D4ED8] outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Tenor (Bulan) *</label>
+                  <select id="f-tenor" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                    <option value="3">3 Bulan</option>
+                    <option value="6" selected>6 Bulan</option>
+                    <option value="9">9 Bulan</option>
+                    <option value="12">12 Bulan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Jenis Kerja Sama *</label>
+                  <select id="f-scheme" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                    <option value="Mudharabah">100% Modal Pendana</option>
+                    <option value="Musyarakah">Modal Patungan 80:20</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Rencana Penggunaan Modal *</label>
+                <textarea id="f-purpose" rows="2" required placeholder="Contoh: Beli mesin penggoreng vakum & stok kedelai tempe" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]"></textarea>
+              </div>
+            </div>
+
+            <!-- BAGIAN 3: REKENING TUJUAN -->
+            <div class="bg-[#F0F7FF] border border-blue-200 rounded-2xl p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-display font-bold text-base text-[#0F172A] flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-[#0284C7] text-white text-xs flex items-center justify-center">3</span>
+                  <span>Rekening Tujuan Pencairan Modal UMKM (Wajib)</span>
+                </h3>
+                <span class="text-[11px] font-bold bg-white text-[#1D4ED8] px-2.5 py-0.5 rounded-full border border-blue-200">Privasi UU PDP</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Nomor rekening hanya tampil tersamarkan (contoh: **** 4821) di halaman publik dan digunakan untuk menyalurkan modal dari VA Escrow mitra OJK.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Pilihan Bank *</label>
+                  <select id="f-bank-name" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                    <option value="Bank Syariah Indonesia (BSI)">Bank Syariah Indonesia (BSI)</option>
+                    <option value="Bank Muamalat">Bank Muamalat</option>
+                    <option value="BCA Syariah">BCA Syariah</option>
+                    <option value="BRI">BRI</option>
+                    <option value="Mandiri">Mandiri</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Nomor Rekening UMKM *</label>
+                  <input type="text" id="f-bank-number" required pattern="[0-9]{6,16}" placeholder="Contoh: 7148294821" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white font-mono outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Nama Pemilik Rekening *</label>
+                  <input type="text" id="f-bank-holder" required placeholder="Harus sama dengan nama pemilik" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+              </div>
+            </div>
+
+            <!-- BAGIAN 4: UNGGAH FOTO KTP & BUKU TABUNGAN -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-base text-[#0F172A] flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center">4</span>
+                  <span>Lampiran Foto KTP & Halaman Depan Buku Tabungan</span>
+                </h3>
+                <span id="form-preloaded-doc-badge" class="hidden text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                  <i class="fa-solid fa-circle-check mr-1"></i>Terisi Otomatis dari Data Sign Up
+                </span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Administrator akan mencocokkan nama pada foto e-KTP dengan nama di halaman depan buku tabungan sebelum menayangkan usaha Anda ke katalog pendana.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Input Foto KTP -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <label class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                      <i class="fa-solid fa-id-card text-[#1D4ED8]"></i>
+                      <span>Foto e-KTP Pemilik Usaha *</span>
+                    </label>
+                    <button type="button" onclick="useSampleDoc('ktp')" class="text-[11px] font-bold text-[#0284C7] hover:underline">
+                      Pakai Contoh e-KTP
+                    </button>
+                  </div>
+                  <input type="file" id="f-ktp-file" accept="image/*" onchange="handleFilePreview(this, 'f-ktp-preview', 'ktp')" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#1D4ED8] hover:file:bg-blue-100 cursor-pointer">
+                  <div id="f-ktp-preview" class="pt-1"></div>
+                </div>
+
+                <!-- Input Foto Buku Tabungan -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <label class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                      <i class="fa-solid fa-book-open text-[#0284C7]"></i>
+                      <span>Foto Sampul Buku Tabungan *</span>
+                    </label>
+                    <button type="button" onclick="useSampleDoc('bank')" class="text-[11px] font-bold text-[#0284C7] hover:underline">
+                      Pakai Contoh Tabungan
+                    </button>
+                  </div>
+                  <input type="file" id="f-bank-file" accept="image/*" onchange="handleFilePreview(this, 'f-bank-preview', 'bank')" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#1D4ED8] hover:file:bg-blue-100 cursor-pointer">
+                  <div id="f-bank-preview" class="pt-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-base shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Kirim Pengajuan Modal & Berkas e-KYC ke Administrator</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Status Pengajuan Milik Peminta Modal -->
+        <div class="bg-white rounded-2xl border border-blue-200 p-6 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="font-display font-bold text-lg text-[#0F172A] flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-[#1D4ED8]"></i>
+              <span>Daftar & Status Pengajuan Modal UMKM</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Pantau apakah pengajuan sudah disetujui Administrator, progres dana terkumpul, dan status transfer ke rekening Anda.</p>
+          </div>
+          <div id="borrower-status-list" class="space-y-3">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- HALAMAN KHUSUS ADMINISTRATOR (MELIHAT PEMINTA & PEMBERI MODAL)      -->
+      <!-- =================================================================== -->
+      <section id="page-cek-pengajuan" class="hidden py-10 px-4 sm:px-6 max-w-6xl mx-auto space-y-6">
+        
+        <!-- Banner Header Administrator -->
+        <div class="hero-blue text-white rounded-2xl p-6 sm:p-8 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Panel Kontrol Administrator</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Pusat Verifikasi e-KYC UMKM & Monitoring Pemberi Modal</h2>
+            <p class="text-blue-100 text-xs sm:text-sm max-w-2xl">
+              Administrator dapat memeriksa lampiran foto KTP & buku tabungan dari Peminta Modal, menyetujui proposal, serta memantau seluruh transaksi Pemberi Modal.
+            </p>
+          </div>
+
+          <!-- Ringkasan Statistik Sistem -->
+          <div id="admin-stats-bar" class="grid grid-cols-3 gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 shrink-0 text-center">
+            <!-- Diisi otomatis oleh JS -->
+          </div>
+        </div>
+
+        <!-- Sub-Tab Administrator: (1) Permintaan Peminta Modal vs (2) Aktivitas Pemberi Modal vs (3) Daftar Akun Terdaftar -->
+        <div class="flex flex-wrap gap-2 border-b border-blue-200 pb-3">
+          <button id="admin-subtab-peminta" onclick="switchAdminSubTab('peminta')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-store"></i>
+            <span>1. Permintaan Peminta Modal (UMKM)</span>
+            <span id="pending-counter" class="hidden bg-amber-500 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">1</span>
+          </button>
+
+          <button id="admin-subtab-pemberi" onclick="switchAdminSubTab('pemberi')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span>2. Monitoring Pemberi Modal (Pendana)</span>
+            <span id="funder-tx-counter" class="bg-sky-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+          </button>
+
+          <button id="admin-subtab-users" onclick="switchAdminSubTab('users')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-users"></i>
+            <span>3. Daftar Akun Pengguna</span>
+            <span id="registered-users-counter" class="bg-slate-700 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">3</span>
+          </button>
+        </div>
+
+        <!-- SUB-KONTEN A: DAFTAR PERMINTAAN PEMINTA MODAL (UMKM) -->
+        <div id="admin-panel-peminta" class="space-y-4">
+          <div id="admin-review-list" class="space-y-4">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+        </div>
+
+        <!-- SUB-KONTEN B: DAFTAR AKTIVITAS & TRANSAKSI PEMBERI MODAL (PENDANA) -->
+        <div id="admin-panel-pemberi" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-blue-200 p-6 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-display font-bold text-lg text-[#0F172A]">Log & Monitoring Transaksi Pemberi Modal (VA Escrow)</h3>
+                <p class="text-xs text-slate-500">Daftar seluruh dana patungan yang masuk dari pemberi modal ke rekening penampungan (escrow) dan status penyalurannya ke UMKM.</p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-blue-50 text-[#0F172A]">
+                  <tr>
+                    <th class="p-3.5">Nama Pemberi Modal</th>
+                    <th class="p-3.5">UMKM Tujuan</th>
+                    <th class="p-3.5">Akad & VA Escrow</th>
+                    <th class="p-3.5 text-right">Nominal Patungan</th>
+                    <th class="p-3.5 text-center">Status Penyaluran</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-funder-table" class="divide-y divide-slate-100">
+                  <!-- Diisi otomatis oleh JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-KONTEN C: DAFTAR AKUN PENGGUNA (TERMASUK YANG BARU SIGN UP) -->
+        <div id="admin-panel-users" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-blue-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="font-display font-bold text-lg text-[#0F172A]">Daftar Akun Pengguna Terdaftar (Bawaan & Sign Up Baru)</h3>
+              <p class="text-xs text-slate-500">Setiap pengguna baru yang melakukan Sign Up dan memilih perannya akan otomatis tercatat beserta status kelengkapan berkas e-KYC.</p>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-blue-50 text-[#0F172A]">
+                  <tr>
+                    <th class="p-3.5">Nama Lengkap</th>
+                    <th class="p-3.5">Email Login</th>
+                    <th class="p-3.5">Peran (Role) Dipilih</th>
+                    <th class="p-3.5">Berkas e-KYC</th>
+                    <th class="p-3.5">Sumber Akun</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-table" class="divide-y divide-slate-100">
+                  <!-- Diisi otomatis oleh JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#0F172A] text-slate-300 text-xs py-6 px-4 sm:px-6 border-t border-slate-800 mt-auto">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2 font-display font-bold text-white text-sm">
+          <i class="fa-solid fa-hand-holding-heart text-sky-400"></i>
+          <span>RakyatFund Syariah</span>
+        </div>
+        <p class="text-slate-400 leading-relaxed max-w-3xl">
+          <strong>Catatan Prototype:</strong> Aplikasi ini adalah simulasi akademik dengan sistem Sign Up & Login 3 hak akses peran terpisah, unggah berkas verifikasi e-KYC (foto KTP & buku tabungan), serta simulasi VA Escrow mitra berizin OJK (POJK 40/2024) dan penyamaran nomor rekening sesuai UU PDP No. 27 Tahun 2022.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: IKUT PATUNGAN MODAL & PENYALURAN REKENING                      -->
+  <!-- ======================================================================= -->
+  <div id="fund-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden my-6">
+      <div class="bg-[#1D4ED8] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="fm-scheme" class="text-[11px] font-bold bg-sky-300 text-[#0F172A] px-2.5 py-0.5 rounded-md">100% Modal Pendana</span>
+          <h3 id="fm-title" class="font-display font-bold text-lg mt-1">Nama Usaha</h3>
+        </div>
+        <button onclick="closeFundModal()" class="text-blue-200 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 text-sm">
+        <div class="bg-[#F0F7FF] border border-blue-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <div class="text-xs">
+              <span class="text-slate-500 block">Rekening Tujuan Pencairan UMKM:</span>
+              <strong id="fm-target-bank" class="text-[#0F172A] text-sm">Bank Syariah Indonesia (BSI) - **** 4821 a.n. Siti Aminah</strong>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full shrink-0">
+            <i class="fa-solid fa-circle-check mr-1"></i>Terverifikasi
+          </span>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/70">
+          <p class="font-bold text-xs uppercase tracking-wider text-[#1D4ED8]">Alur Rekening Penyaluran Dana (Aman & Resmi OJK)</p>
+          <div class="space-y-2 text-xs text-slate-700">
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#1D4ED8] text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p>Pendana transfer ke <strong>Virtual Account Escrow Mitra LPBBTI Berizin OJK</strong> (<span id="fm-va-number" class="font-mono font-bold text-[#1D4ED8]">VA BSI 8801-0029-4821</span> a.n. Escrow Mitra RakyatFund).</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#0284C7] text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p>Setelah target 100% terpenuhi, dana diteruskan otomatis ke <strong>Rekening UMKM Terverifikasi</strong> (<span id="fm-target-bank-short" class="font-semibold">BSI - **** 4821</span>).</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-700 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p>UMKM mengonfirmasi penerimaan dana 100% & mengunggah foto nota belanja modal.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="font-bold text-slate-800">Pilih Nominal Patungan (Rp)</label>
+            <span id="fm-remaining-text" class="text-xs font-bold text-[#1D4ED8]">Sisa kebutuhan: Rp 1.500.000</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-2.5">
+            <button type="button" onclick="setQuickAmount(500000)" class="py-2 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] font-bold text-xs transition">
+              Rp 500.000
+            </button>
+            <button type="button" onclick="setQuickAmount(1000000)" class="py-2 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] font-bold text-xs transition">
+              Rp 1.000.000
+            </button>
+            <button type="button" onclick="setQuickAmount(2500000)" class="py-2 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] font-bold text-xs transition">
+              Rp 2.500.000
+            </button>
+          </div>
+          <input type="number" id="fm-amount-input" min="100000" step="100000" value="1000000" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base font-extrabold text-[#1D4ED8] outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+        </div>
+
+        <label class="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs font-semibold text-slate-800">
+          <input type="checkbox" id="fm-risk-checkbox" onchange="toggleConfirmFundBtn()" class="mt-0.5 rounded text-[#1D4ED8]">
+          <span>Saya paham bahwa usaha memiliki risiko rugi dan pembagian hasil mengikuti keuntungan nyata (bukan bunga tetap).</span>
+        </label>
+
+        <button id="fm-confirm-btn" disabled onclick="confirmFundingAction()" class="w-full py-3.5 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition">
+          Centang Kotak di Atas untuk Transfer ke VA Escrow
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: LIHAT BELANJA, BUKTI REKENING & LAPORAN                        -->
+  <!-- ======================================================================= -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden my-6">
+      <div class="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Transparansi Rekening, Belanja & Laporan</span>
+          <h3 id="rm-title" class="font-display font-bold text-lg sm:text-xl">Nama Usaha</h3>
+        </div>
+        <button onclick="closeReportModal()" class="text-slate-400 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+        <div class="bg-[#F0F7FF] border border-blue-200 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-display font-bold text-sm sm:text-base text-[#0F172A] flex items-center gap-2">
+              <i class="fa-solid fa-building-columns text-[#1D4ED8]"></i>
+              <span>A. Status Rekening & Bukti Penyaluran Dana ke UMKM</span>
+            </h4>
+            <span id="rm-ekyc-badge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+              <i class="fa-solid fa-shield-check mr-1"></i>e-KYC Rekening Valid
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-xl border border-blue-100">
+            <div>
+              <span class="text-slate-500 block">Bank & Nomor Rekening (Tersamarkan)</span>
+              <strong id="rm-bank-info" class="text-slate-900 text-sm">Bank Syariah Indonesia (BSI) - **** 4821</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Nama Pemilik Rekening</span>
+              <strong id="rm-bank-holder" class="text-slate-900 text-sm">Siti Aminah</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Status Penerimaan Dana</span>
+              <strong id="rm-disburse-status" class="text-[#1D4ED8]">Menunggu sisa 15% sebelum dicairkan</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Nomor Referensi Transfer Escrow</span>
+              <strong id="rm-transfer-ref" class="font-mono text-slate-700">-</strong>
+            </div>
+          </div>
+
+          <div id="rm-confirm-box" class="hidden pt-1">
+            <button id="rm-confirm-receive-btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-check-double"></i>
+              <span>Simulasikan: UMKM Konfirmasi Dana Diterima 100% di Rekening</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-sm sm:text-base text-[#0F172A] mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-receipt text-[#1D4ED8]"></i>
+            <span>B. Rincian Penggunaan Modal (Rencana Belanja vs Nota)</span>
+          </h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden text-xs sm:text-sm">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-blue-50 text-[#0F172A]">
+                <tr>
+                  <th class="p-3">Rencana Belanja Modal</th>
+                  <th class="p-3 text-right">Anggaran</th>
+                  <th class="p-3 text-center">Status Realisasi & Nota</th>
+                </tr>
+              </thead>
+              <tbody id="rm-shopping-table" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-sm sm:text-base text-[#0F172A] mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-[#0284C7]"></i>
+            <span>C. Laporan Keuangan 3 Bulan Terakhir</span>
+          </h4>
+
+          <div id="rm-latest-metrics" class="grid grid-cols-3 gap-3 mb-4"></div>
+
+          <div class="bg-[#F0F7FF] p-4 rounded-xl border border-blue-100">
+            <div class="h-56 relative">
+              <canvas id="reportBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: PRATINJAU BERKAS VERIFIKASI e-KYC (KTP & BUKU TABUNGAN)        -->
+  <!-- ======================================================================= -->
+  <div id="kyc-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden my-6">
+      <div class="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Verifikasi Dokumen Identitas & Rekening UMKM</span>
+          <h3 id="km-title" class="font-display font-bold text-lg">Berkas e-KYC Peminta Modal</h3>
+        </div>
+        <button onclick="closeKycModal()" class="text-slate-400 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div id="km-meta" class="bg-[#F0F7FF] border border-blue-200 rounded-xl p-3.5 text-xs flex flex-wrap justify-between gap-2">
+          <!-- Diisi oleh JS -->
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="border border-slate-200 rounded-2xl p-4 space-y-2.5 bg-slate-50">
+            <div class="flex items-center justify-between">
+              <strong class="text-xs text-[#0F172A] flex items-center gap-1.5">
+                <i class="fa-solid fa-id-card text-[#1D4ED8]"></i>
+                <span>1. Foto e-KTP Pemilik UMKM</span>
+              </strong>
+              <span class="text-[10px] font-bold bg-blue-100 text-[#1D4ED8] px-2 py-0.5 rounded-full">Dokumen Identitas</span>
+            </div>
+            <div id="km-ktp-box" class="rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center min-h-[190px]">
+              <!-- Gambar KTP -->
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-2xl p-4 space-y-2.5 bg-slate-50">
+            <div class="flex items-center justify-between">
+              <strong class="text-xs text-[#0F172A] flex items-center gap-1.5">
+                <i class="fa-solid fa-book-open text-[#0284C7]"></i>
+                <span>2. Foto Sampul Buku Tabungan</span>
+              </strong>
+              <span class="text-[10px] font-bold bg-sky-100 text-[#0284C7] px-2 py-0.5 rounded-full">Bukti Kepemilikan Rekening</span>
+            </div>
+            <div id="km-bank-box" class="rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center min-h-[190px]">
+              <!-- Gambar Buku Tabungan -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT MODULAR -->
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
